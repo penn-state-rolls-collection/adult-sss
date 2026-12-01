@@ -7,7 +7,7 @@ library(stringr)
 library(tibble)
 library(DT)
 
-# Editing to commit to GitHub
+
 # Script 10 exports the authoritative overview and manifest.
 overview <- read_csv("data/rolls_collection_overview(Overview).csv",
                      locale = locale(encoding = "Windows-1252"), show_col_types = FALSE,
@@ -1078,7 +1078,7 @@ ui <- navbarPage(
         "followed by a breakdown for the individual datasets that contribute to that study."
       ),
       wellPanel(
-        selectInput(
+        selectizeInput(
           inputId = "quality_study",
           label = "Choose a study:",
           choices = data_quality_study_choices,
@@ -1149,7 +1149,7 @@ ui <- navbarPage(
       fluidRow(
         column(
           width = 5,
-          selectInput(
+          selectizeInput(
             inputId = "directory_study",
             label = "Choose a study:",
             choices = dataset_explorer_study_choices,
@@ -1158,7 +1158,7 @@ ui <- navbarPage(
         ),
         column(
           width = 7,
-          selectInput(
+          selectizeInput(
             inputId = "directory_dataset",
             label = "Choose a dataset:",
             choices = character(0)
@@ -1197,21 +1197,27 @@ ui <- navbarPage(
       h2(class = "tab-page-title", "Variable Explorer"),
       p(
         "Use this tab to examine the distribution of a numeric variable within a selected dataset. ",
-        "Choose a dataset and variable to view its distribution and a summary by condition."
+        "Choose a study, dataset, and variable to view its distribution and a summary by condition."
       ),
       sidebarLayout(
         sidebarPanel(
-          selectInput(
+          selectizeInput(
+            inputId = "explorer_study",
+            label = "Choose a study:",
+            choices = explorer_studies(study_lookup),
+            options = list(placeholder = "Search for a study")
+          ),
+          selectizeInput(
             inputId = "explorer_dataset",
             label = "Choose a dataset:",
-            choices = split(names(study_lookup), study_name(manifest$study[match(names(study_lookup), manifest$label)])),
-            selected = names(study_lookup)[1]
+            choices = character(0),
+            options = list(placeholder = "Search for a dataset")
           ),
-          selectInput(
+          selectizeInput(
             inputId = "selected_variable",
             label = "Choose a numeric variable:",
-            choices = if (length(study_lookup)) setdiff(numeric_like_variables(study_lookup[[1]]), c("id", "cond_label")) else character(0),
-            selected = NULL
+            choices = character(0),
+            options = list(placeholder = "Search for a numeric variable")
           )
         ),
         mainPanel(
@@ -1230,9 +1236,9 @@ ui <- navbarPage(
       h2(class = "tab-page-title", "Pre/Post Explorer"),
       p("Explore changes between paired pre- and post-measurements within a dataset. Changes are calculated as post minus pre in the original measurement units."),
       sidebarLayout(sidebarPanel(
-        selectInput("pp_study", "Choose a study:", explorer_studies(prepost_catalog)),
-        selectInput("pp_dataset", "Choose a dataset:", character(0)),
-        selectInput("prepost_measure", "Choose a pre/post rating:", character(0))
+        selectizeInput("pp_study", "Choose a study:", explorer_studies(prepost_catalog)),
+        selectizeInput("pp_dataset", "Choose a dataset:", character(0)),
+        selectizeInput("prepost_measure", "Choose a pre/post rating:", character(0))
       ), mainPanel(textOutput("pp_columns"), h3("Pre- and post-rating distributions"),
                    plotOutput("prepost_ratings_plot", height = "520px"),
                    h3("Distribution of paired changes"), plotOutput("prepost_plot", height = "520px"),
@@ -1351,7 +1357,7 @@ server <- function(input, output, session) {
       "\n\n"
     )
     
-    updateSelectInput(
+    updateSelectizeInput(
       session = session,
       inputId = "quality_study",
       choices = data_quality_study_choices,
@@ -1476,19 +1482,26 @@ server <- function(input, output, session) {
     )
   })
   
+  observeEvent(input$explorer_study, {
+    choices <- explorer_datasets(study_lookup, input$explorer_study)
+    updateSelectizeInput(session, "explorer_dataset", choices = choices,
+                         selected = if (length(choices)) unname(choices[1]) else character(0))
+  }, ignoreInit = FALSE)
+  
   selected_explorer_data <- reactive({
-    req(input$explorer_dataset)
+    req(input$explorer_study, input$explorer_dataset)
+    req(input$explorer_dataset %in% unname(explorer_datasets(study_lookup, input$explorer_study)))
     study_lookup[[input$explorer_dataset]]
   })
   
-  observeEvent(input$explorer_dataset, {
+  observeEvent(list(input$explorer_study, input$explorer_dataset), {
     dat <- selected_explorer_data()
     numeric_choices <- setdiff(
       numeric_like_variables(dat),
       c("id", "cond_label")
     )
     
-    updateSelectInput(
+    updateSelectizeInput(
       session,
       "selected_variable",
       choices = numeric_choices,
@@ -1510,7 +1523,7 @@ server <- function(input, output, session) {
       dataset_choices
     )
     
-    updateSelectInput(
+    updateSelectizeInput(
       session,
       "directory_dataset",
       choices = dataset_choices_with_all,
@@ -1684,10 +1697,10 @@ server <- function(input, output, session) {
   })
   
   observeEvent(input$pp_study, {
-    updateSelectInput(session, "pp_dataset", choices = explorer_datasets(prepost_catalog, input$pp_study))
+    updateSelectizeInput(session, "pp_dataset", choices = explorer_datasets(prepost_catalog, input$pp_study))
   })
   observeEvent(input$pp_dataset, {
-    updateSelectInput(session, "prepost_measure", choices = prepost_catalog[[input$pp_dataset]]$Measure)
+    updateSelectizeInput(session, "prepost_measure", choices = prepost_catalog[[input$pp_dataset]]$Measure)
   })
   pp_pair <- reactive({
     validate(need(length(prepost_catalog), "No eligible pre/post datasets found."))
@@ -1902,9 +1915,5 @@ server <- function(input, output, session) {
 }
 
 shinyApp(ui = ui, server = server)
-
-
-
-
 
 
