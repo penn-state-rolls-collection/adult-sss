@@ -7,7 +7,7 @@ library(stringr)
 library(tibble)
 library(DT)
 
-
+# Editing to commit to GitHub
 # Script 10 exports the authoritative overview and manifest.
 overview <- read_csv("data/rolls_collection_overview(Overview).csv",
                      locale = locale(encoding = "Windows-1252"), show_col_types = FALSE,
