@@ -1,0 +1,23 @@
+study,dashboard_name,study_folder,mapping_method,number_of_csv_files,status
+sss_yogurt,Yogurt Satiety by Age,1990_sss_age_yogurt,crosswalk,4,found
+eatdis_salad_preload,ED Salad Preload,1990_eatdis_salad_preload,exact suffix,3,found
+iv_ig_preloads,Nutrient Delivery IV IG,1991_ivig_preload,crosswalk,7,found
+yogurt_preload,Yogurt Preload Info,,unresolved,0,not found
+milk_sss_tastetest,Milk Satiety TasteTest,,unresolved,0,not found
+milk_sss,Milk Volume Satiety,,unresolved,0,not found
+sss_pasta,Pasta Sensory Satiety,,unresolved,0,not found
+ed_info,Energy Density Information,2000_ed_info,exact suffix,3,found
+mac_portion,Macaroni Portion Size,2000_mac_ps,crosswalk,3,found
+edxps,Density Portion Combined,2001_edxps,exact suffix,3,found
+sand_ps,Sandwich Portion Size,2001_sandwich_ps,crosswalk,5,found
+plate_size,Plate Size Intake,2002_plate_size,exact suffix,3,found
+ps_cost,Meal Cost Portion,,unresolved,0,not found
+5day_ed,Five-Day Energy Density,,unresolved,0,not found
+ps_togo,Doggy Bag Portion,,unresolved,0,not found
+5day_fv,Five-Day Veg Fruit,,unresolved,0,not found
+psxsatiety,Bite Rate Portion,2017_psxsatiety,exact suffix,6,found
+veg_palitability,Vegetable Flavor Portion,,unresolved,0,not found
+riseq,Reasons Stop Eating,,unresolved,0,not found
+portion_survey,Portion Selection Liking,,unresolved,0,not found
+selfserve_snack,Self-Serve Snack Choice,,unresolved,0,not found
+psxvariety,Sequential vs Simultaneous Variety,2022_psxvariety,exact suffix,10,found
